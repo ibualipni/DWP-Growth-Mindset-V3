@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Kuesioner DWP Growth Mindset</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .bg-orange-gradient {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+    }
+  </style>
+</head>
+<body class="bg-orange-50 text-gray-800 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-orange-600 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold tracking-wide">DWP Growth Mindset</h1>
+      <button onclick="showAdminLogin()" class="bg-orange-700 hover:bg-orange-800 text-xs px-3 py-2 rounded transition font-semibold">Login Admin</button>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto p-4 my-6">
+    
+    <!-- 1. HALAMAN BERANDA -->
+    <section id="page-home" class="bg-white p-8 rounded-2xl shadow-lg text-center border border-orange-100">
+      <div class="w-20 h-20 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-bold">DWP</div>
+      <h2 class="text-3xl font-extrabold text-orange-600 mb-3">Kuesioner DWP Growth Mindset</h2>
+      <p class="text-gray-600 max-w-xl mx-auto mb-6">Selamat datang. Instrumen ini dirancang untuk mengukur dan menganalisis pola pikir berkembang (*Growth Mindset*) anggota Dharma Wanita Persatuan (DWP).</p>
+      <p class="text-gray-600 max-w-xl mx-auto mb-6">Alipni Umul Umahat</p>
+      <p class="text-gray-600 max-w-xl mx-auto mb-6">26071340010</p>
+      <p class="text-gray-600 max-w-xl mx-auto mb-6">Penelitian dan Evaluasi Pendidikan</p>
+      <p class="text-gray-600 max-w-xl mx-auto mb-6">Sekolah Pasca Sarjana Universitas Negeri Yogyakarta</p>
+      <p class="text-gray-600 max-w-xl mx-auto mb-6">Dosen Pembimbing: Prof. Dr. Siswantoyo, M.Kes., AIFO</p>
+      <button onclick="navigateTo('page-identity')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-3 rounded-xl shadow-md transition transform hover:-translate-y-0.5">Mulai Kuesioner</button>
+    </section>
+
+    <!-- 2. HALAMAN IDENTITAS -->
+    <section id="page-identity" class="hidden bg-white p-8 rounded-2xl shadow-lg border border-orange-100">
+      <h2 class="text-2xl font-bold text-orange-600 mb-6 border-b pb-2">Identitas Responden</h2>
+      <form id="form-identity" onsubmit="saveIdentity(event)" class="space-y-4">
+        <div>
+          <label class="block font-semibold mb-1 text-sm">Asal UPT</label>
+          <input type="text" id="id-upt" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Masukkan nama UPT">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-sm">Usia (Tahun)</label>
+          <input type="number" id="id-usia" required min="18" max="90" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Contoh: 35">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-sm">Pendidikan Terakhir</label>
+          <select id="id-pendidikan" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none">
+            <option value="">-- Pilih Pendidikan --</option>
+            <option value="SMA/SMK">SMA/SMK</option>
+            <option value="D3">D3</option>
+            <option value="S1/D4">S1 / D4</option>
+            <option value="S2">S2</option>
+            <option value="S3">S3</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-sm">Lama Menjadi Anggota (Tahun)</label>
+          <input type="number" id="id-lama" required min="0" max="50" step="0.5" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Contoh: 4">
+        </div>
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="navigateTo('page-home')" class="px-6 py-2 border border-gray-300 rounded-lg">Batal</button>
+          <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-2 rounded-lg">Lanjut ke Kuesioner</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. HALAMAN KUESIONER -->
+    <section id="page-questionnaire" class="hidden bg-white p-8 rounded-2xl shadow-lg border border-orange-100">
+      <h2 class="text-2xl font-bold text-orange-600 mb-1">Pernyataan Kuesioner</h2>
+      <p class="text-xs text-gray-500 mb-6">Pilihlah salah satu jawaban dari 1 (Sangat Tidak Setuju) hingga 5 (Sangat Setuju).</p>
+      
+      <form id="form-questionnaire" onsubmit="submitAnswers(event)" class="space-y-6">
+        <div id="questions-container" class="space-y-6"></div>
+        <div class="flex justify-between pt-6 border-t">
+          <button type="button" onclick="navigateTo('page-identity')" class="px-6 py-2 border border-gray-300 rounded-lg">Kembali</button>
+          <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-2 rounded-lg">Kirim & Lihat Hasil</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4 & 5. HALAMAN RESULT & GRAFIK RESPONDEN -->
+    <section id="page-result" class="hidden bg-white p-8 rounded-2xl shadow-lg border border-orange-100 space-y-8">
+      <div>
+        <h2 class="text-2xl font-bold text-orange-600 mb-2">Hasil Analisis Skor Anda</h2>
+        <div class="bg-orange-50 p-6 rounded-xl text-center border border-orange-200">
+          <p class="text-gray-600 text-sm">Rata-Rata Skor Growth Mindset Anda</p>
+          <p id="user-score" class="text-5xl font-extrabold text-orange-600 my-2">0.0</p>
+          <p id="user-category" class="font-bold text-lg text-orange-800">Kategori</p>
+          <p id="user-desc" class="text-sm text-gray-600 mt-2 max-w-xl mx-auto"></p>
+        </div>
+      </div>
+
+      <!-- Radar Chart Responden Berukuran Lebih Besar -->
+      <div>
+        <h3 class="text-lg font-bold text-gray-700 mb-4 text-center">Grafik Radar Skor per Aspek Growth Mindset</h3>
+        <div class="relative w-full max-w-2xl mx-auto" style="height: 480px;">
+          <canvas id="chart-user-aspects"></canvas>
+        </div>
+      </div>
+
+      <div class="text-center pt-4">
+        <button onclick="navigateTo('page-home')" class="bg-orange-500 text-white font-semibold px-6 py-2 rounded-lg">Selesai / Kembali ke Home</button>
+      </div>
+    </section>
+
+    <!-- 6. HALAMAN ADMIN DASHBOARD -->
+    <section id="page-admin" class="hidden bg-white p-8 rounded-2xl shadow-lg border border-orange-100 space-y-8">
+      <div class="flex justify-between items-center border-b pb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-orange-600">Dashboard Admin & Analisis Data</h2>
+          <p class="text-xs text-gray-500">Data Real-Time Langsung Terintegrasi Dari Google Spreadsheet</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="fetchAdminData()" class="bg-orange-100 text-orange-700 hover:bg-orange-200 text-xs px-3 py-2 rounded font-semibold">Refresh Data</button>
+          <button onclick="logoutAdmin()" class="text-xs text-red-500 underline px-2 py-2">Logout</button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="admin-loading" class="text-center py-12 text-orange-600 font-semibold">
+        Mengambil data terbaru dari Google Spreadsheet...
+      </div>
+
+      <!-- Empty State -->
+      <div id="admin-empty" class="hidden text-center py-12 text-gray-500">
+        Belum ada data responden di Google Spreadsheet.
+      </div>
+
+      <!-- Main Content Admin -->
+      <div id="admin-content" class="hidden space-y-8">
+        
+        <!-- Ringkasan Statistik Utama -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-orange-50 p-4 rounded-xl text-center border border-orange-100">
+            <p class="text-xs text-gray-500">Total Responden (N)</p>
+            <p id="stat-total" class="text-2xl font-bold text-orange-600">0</p>
+          </div>
+          <div class="bg-orange-50 p-4 rounded-xl text-center border border-orange-100">
+            <p class="text-xs text-gray-500">Rata-Rata Skor (Mean)</p>
+            <p id="stat-mean" class="text-2xl font-bold text-orange-600">0.00</p>
+          </div>
+          <div class="bg-orange-50 p-4 rounded-xl text-center border border-orange-100">
+            <p class="text-xs text-gray-500">Simpangan Baku (SD)</p>
+            <p id="stat-sd" class="text-2xl font-bold text-orange-600">0.00</p>
+          </div>
+          <div class="bg-orange-50 p-4 rounded-xl text-center border border-orange-100">
+            <p class="text-xs text-gray-500">Reliabilitas (Cronbach's α)</p>
+            <p id="stat-alpha" class="text-2xl font-bold text-orange-600">0.00</p>
+          </div>
+        </div>
+
+        <!-- Tabel Statistik Deskriptif Berstandar SPSS -->
+        <div>
+          <h3 class="font-bold text-gray-700 mb-3 border-l-4 border-orange-500 pl-2">Tabel Statistik Deskriptif SPSS (Total Skor Responden)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse border border-gray-200">
+              <thead class="bg-orange-100 text-orange-900">
+                <tr>
+                  <th class="border border-gray-200 px-3 py-2 text-left">Parameter Statistik</th>
+                  <th class="border border-gray-200 px-3 py-2 text-right">Nilai Statistik</th>
+                </tr>
+              </thead>
+              <tbody id="table-spss-body" class="divide-y divide-gray-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Grafik Admin -->
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-orange-50/50 p-4 rounded-xl border border-orange-100">
+            <h4 class="font-bold text-sm mb-3 text-gray-700 text-center">Rata-Rata per Aspek Growth Mindset</h4>
+            <div class="h-64">
+              <canvas id="chart-admin-aspects"></canvas>
+            </div>
+          </div>
+          <div class="bg-orange-50/50 p-4 rounded-xl border border-orange-100">
+            <h4 class="font-bold text-sm mb-3 text-gray-700 text-center">Sebaran Pendidikan Responden</h4>
+            <div class="h-64">
+              <canvas id="chart-admin-demo"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // TEMPELKAN URL GOOGLE APPS SCRIPT ANDA DI SINI
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9MLHVuzXelZGeJOOWxVFM6pvANcEoVFOgezpaHj25d7ths6LnqIHuE0vc8ywrQxuQWw/exec";
+
+    // Data 20 Butir Soal Kuesioner
+    const questions = [
+      { id: 1, aspect: "Keyakinan kemampuan berkembang", text: "Saya percaya kemampuan saya sebagai anggota DWP dapat berkembang melalui pengalaman dan pembelajaran." },
+      { id: 2, aspect: "Keyakinan kemampuan berkembang", text: "Saya yakin dapat meningkatkan kemampuan dalam menjalankan kegiatan DWP." },
+      { id: 3, aspect: "Keyakinan kemampuan berkembang", text: "Saya percaya pengalaman mengikuti kegiatan DWP membantu saya mengembangkan kemampuan baru." },
+      { id: 4, aspect: "Keyakinan kemampuan berkembang", text: "Saya yakin dapat mempelajari keterampilan baru yang dibutuhkan dalam kegiatan DWP." },
+      { id: 5, aspect: "Usaha dan ketekunan", text: "Saya tetap berusaha menyelesaikan tugas DWP meskipun menghadapi kesulitan." },
+      { id: 6, aspect: "Usaha dan ketekunan", text: "Saya bersedia mencoba kembali ketika pelaksanaan kegiatan DWP belum sesuai harapan." },
+      { id: 7, aspect: "Usaha dan ketekunan", text: "Saya percaya usaha yang konsisten dapat meningkatkan kualitas kontribusi saya dalam DWP." },
+      { id: 8, aspect: "Menghadapi tantangan", text: "Saya menganggap tugas yang menantang dalam DWP sebagai kesempatan untuk belajar." },
+      { id: 9, aspect: "Menghadapi tantangan", text: "Saya berani mencoba kegiatan baru dalam organisasi DWP." },
+      { id: 10, aspect: "Menghadapi tantangan", text: "Saya tertarik mempelajari cara baru untuk meningkatkan kegiatan DWP." },
+      { id: 11, aspect: "Belajar dari kesalahan", text: "Saya menjadikan kesalahan dalam kegiatan DWP sebagai bahan untuk melakukan perbaikan." },
+      { id: 12, aspect: "Belajar dari kesalahan", text: "Saya berusaha memahami penyebab ketika kegiatan DWP belum berjalan sesuai rencana." },
+      { id: 13, aspect: "Belajar dari pengalaman", text: "Saya menggunakan pengalaman dari kegiatan sebelumnya untuk meningkatkan kegiatan DWP berikutnya." },
+      { id: 14, aspect: "Menerima umpan balik", text: "Saya menerima kritik dan saran sebagai bagian dari proses pengembangan diri dalam DWP." },
+      { id: 15, aspect: "Menerima umpan balik", text: "Saya menggunakan masukan dari anggota lain untuk meningkatkan kontribusi saya dalam DWP." },
+      { id: 16, aspect: "Menerima umpan balik", text: "Saya bersedia memperbaiki cara kerja setelah mendapatkan umpan balik dari anggota DWP." },
+      { id: 17, aspect: "Fleksibilitas strategi", text: "Saya mencoba strategi lain ketika cara yang digunakan dalam kegiatan DWP belum berhasil." },
+      { id: 18, aspect: "Fleksibilitas strategi", text: "Saya mencari cara yang lebih efektif untuk menyelesaikan tugas dalam kegiatan DWP." },
+      { id: 19, aspect: "Fleksibilitas strategi", text: "Saya bersedia mengubah cara kerja untuk meningkatkan hasil kegiatan DWP." },
+      { id: 20, aspect: "Fleksibilitas strategi", text: "Saya terus mencari solusi ketika menghadapi hambatan dalam menjalankan kegiatan DWP." }
+    ];
+
+    const likertLabels = [
+      { val: 1, label: "STS", full: "Sangat Tidak Setuju" },
+      { val: 2, label: "TS", full: "Tidak Setuju" },
+      { val: 3, label: "N", full: "Netral / Ragu-Ragu" },
+      { val: 4, label: "S", full: "Setuju" },
+      { val: 5, label: "SS", full: "Sangat Setuju" }
+    ];
+
+    let currentIdentity = {};
+    let userChartInstance = null;
+    let adminAspectChart = null;
+    let adminDemoChart = null;
+
+    // Render Soal Kuesioner dengan Label Lengkap
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = questions.map((q, idx) => `
+        <div class="p-5 rounded-xl bg-orange-50/60 border border-orange-100 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-orange-600 mb-1">Aspek: ${q.aspect}</p>
+          <p class="font-semibold text-gray-800 mb-4">${idx + 1}. ${q.text}</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            ${likertLabels.map(item => `
+              <label class="flex flex-col items-center justify-center p-2 rounded-lg border border-orange-200 bg-white hover:bg-orange-100 cursor-pointer transition">
+                <input type="radio" name="q_${q.id}" value="${item.val}" required class="accent-orange-600 w-4 h-4 mb-1">
+                <span class="text-xs font-bold text-orange-900">${item.val} - ${item.label}</span>
+                <span class="text-[10px] text-gray-500 text-center leading-tight mt-0.5">${item.full}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Navigasi Halaman
+    function navigateTo(pageId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(pageId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Simpan Identitas
+    function saveIdentity(e) {
+      e.preventDefault();
+      currentIdentity = {
+        upt: document.getElementById('id-upt').value,
+        usia: parseFloat(document.getElementById('id-usia').value),
+        pendidikan: document.getElementById('id-pendidikan').value,
+        lama: parseFloat(document.getElementById('id-lama').value)
+      };
+      navigateTo('page-questionnaire');
+    }
+
+    // Submit Jawaban
+    function submitAnswers(e) {
+      e.preventDefault();
+      const answers = {};
+      let totalScore = 0;
+      const aspectScores = {};
+      const aspectCounts = {};
+
+      questions.forEach(q => {
+        const val = parseInt(document.querySelector(`input[name="q_${q.id}"]:checked`).value);
+        answers[`q${q.id}`] = val;
+        totalScore += val;
+
+        if (!aspectScores[q.aspect]) {
+          aspectScores[q.aspect] = 0;
+          aspectCounts[q.aspect] = 0;
+        }
+        aspectScores[q.aspect] += val;
+        aspectCounts[q.aspect] += 1;
+      });
+
+      const avgScore = totalScore / questions.length;
+      
+      const aspectAvg = {};
+      for (let asp in aspectScores) {
+        aspectAvg[asp] = (aspectScores[asp] / aspectCounts[asp]).toFixed(2);
+      }
+
+      const record = { ...currentIdentity, answers, avgScore, aspectAvg, timestamp: new Date().toISOString() };
+
+      // Kirim Data ke Google Sheet
+      sendToGoogleSheet(record);
+
+      // Tampilkan Hasil Responden
+      showUserResults(avgScore, aspectAvg);
+      navigateTo('page-result');
+    }
+
+    // Tampilkan Radar Chart & Hasil Responden
+    function showUserResults(avg, aspectAvg) {
+      document.getElementById('user-score').innerText = avg.toFixed(2);
+      
+      let cat = "", desc = "";
+      if(avg >= 4.2) {
+        cat = "Sangat Tinggi";
+        desc = "Anda memiliki Growth Mindset yang luar biasa! Anda memandang tantangan dan masukan sebagai sarana utama pengembangan diri.";
+      } else if(avg >= 3.4) {
+        cat = "Tinggi";
+        desc = "Anda memiliki Growth Mindset yang baik. Terus pertahankan fleksibilitas strategi dan usaha Anda dalam organisasi.";
+      } else if(avg >= 2.6) {
+        cat = "Sedang";
+        desc = "Pola pikir Anda berada pada tingkat sedang. Cobalah lebih terbuka terhadap umpan balik dan tantangan baru.";
+      } else {
+        cat = "Perlu Peningkatan";
+        desc = "Tingkatkan keyakinan bahwa kemampuan Anda dapat berkembang melalui usaha dan pengalaman bertahap.";
+      }
+
+      document.getElementById('user-category').innerText = `Kategori: ${cat}`;
+      document.getElementById('user-desc').innerText = desc;
+
+      // Render Large Radar Chart
+      const ctx = document.getElementById('chart-user-aspects').getContext('2d');
+      if (userChartInstance) userChartInstance.destroy();
+      
+      userChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: Object.keys(aspectAvg),
+          datasets: [{
+            label: 'Skor Aspek Anda',
+            data: Object.values(aspectAvg),
+            backgroundColor: 'rgba(234, 88, 12, 0.25)',
+            borderColor: 'rgba(234, 88, 12, 1)',
+            borderWidth: 3,
+            pointBackgroundColor: 'rgba(234, 88, 12, 1)',
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 1,
+              max: 5,
+              ticks: { stepSize: 1, font: { size: 12 } },
+              pointLabels: { font: { size: 12, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    // Kirim Data ke Google Sheets
+    function sendToGoogleSheet(data) {
+      if (!GOOGLE_SCRIPT_URL) return;
+      
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).catch(err => console.error("Gagal mengirim data ke Google Sheet:", err));
+    }
+
+    // Login Admin
+    function showAdminLogin() {
+      const code = prompt("Masukkan Passcode Admin:");
+      if (code === "2030") {
+        navigateTo('page-admin');
+        fetchAdminData();
+      } else if(code !== null) {
+        alert("Passcode salah!");
+      }
+    }
+
+    function logoutAdmin() {
+      navigateTo('page-home');
+    }
+
+    // Ambil Data Murni Dari Google Spreadsheet untuk Halaman Admin
+    function fetchAdminData() {
+      const loadingEl = document.getElementById('admin-loading');
+      const emptyEl = document.getElementById('admin-empty');
+      const contentEl = document.getElementById('admin-content');
+
+      loadingEl.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+      contentEl.classList.add('hidden');
+
+      if (!GOOGLE_SCRIPT_URL) {
+        loadingEl.innerText = "URL Google Script belum dikonfigurasi.";
+        return;
+      }
+
+      fetch(GOOGLE_SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          loadingEl.classList.add('hidden');
+          if (!data || data.length === 0) {
+            emptyEl.classList.remove('hidden');
+          } else {
+            contentEl.classList.remove('hidden');
+            renderAdminSPSSAnalysis(data);
+          }
+        })
+        .catch(err => {
+          console.error("Gagal mengambil data dari Google Sheet:", err);
+          loadingEl.innerText = "Terjadi kesalahan saat mengambil data dari Google Sheet.";
+        });
+    }
+
+    // Pengolahan Data Statistik SPSS
+    function renderAdminSPSSAnalysis(data) {
+      const n = data.length;
+      document.getElementById('stat-total').innerText = n;
+
+      const scores = data.map(d => d.avgScore);
+      
+      // Mean
+      const sum = scores.reduce((a, b) => a + b, 0);
+      const mean = sum / n;
+      
+      // Median
+      const sorted = [...scores].sort((a, b) => a - b);
+      const median = n % 2 === 0 ? (sorted[n/2 - 1] + sorted[n/2]) / 2 : sorted[Math.floor(n/2)];
+      
+      // Mode (Modus)
+      const freq = {};
+      scores.forEach(s => freq[s] = (freq[s] || 0) + 1);
+      let mode = scores[0], maxFreq = 0;
+      for (let k in freq) {
+        if (freq[k] > maxFreq) { maxFreq = freq[k]; mode = parseFloat(k); }
+      }
+
+      // Variance & Std. Deviation (Sample n-1)
+      const variance = n > 1 ? scores.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1) : 0;
+      const sd = Math.sqrt(variance);
+      const seMean = sd / Math.sqrt(n);
+
+      // Min, Max, Range
+      const min = Math.min(...scores);
+      const max = Math.max(...scores);
+      const range = max - min;
+
+      // Skewness & Kurtosis
+      let m3 = 0, m4 = 0;
+      scores.forEach(s => {
+        m3 += Math.pow(s - mean, 3);
+        m4 += Math.pow(s - mean, 4);
+      });
+      m3 = m3 / n;
+      m4 = m4 / n;
+      const skewness = sd > 0 ? m3 / Math.pow(sd, 3) : 0;
+      const kurtosis = sd > 0 ? (m4 / Math.pow(sd, 4)) - 3 : 0;
+
+      // Cronbach's Alpha (Reliabilitas 20 Soal)
+      let itemVariancesSum = 0;
+      for (let i = 1; i <= 20; i++) {
+        const itemScores = data.map(d => d.answers["q" + i] || 0);
+        const itemMean = itemScores.reduce((a, b) => a + b, 0) / n;
+        const itemVar = n > 1 ? itemScores.reduce((a, b) => a + Math.pow(b - itemMean, 2), 0) / (n - 1) : 0;
+        itemVariancesSum += itemVar;
+      }
+      const kItems = 20;
+      const totalScoreVars = n > 1 ? data.map(d => {
+        let t = 0;
+        for (let i = 1; i <= 20; i++) t += (d.answers["q" + i] || 0);
+        return t;
+      }).reduce((acc, val, _, arr) => {
+        const m = arr.reduce((a, b) => a + b, 0) / n;
+        return acc + Math.pow(val - m, 2);
+      }, 0) / (n - 1) : 0;
+
+      const alpha = totalScoreVars > 0 ? (kItems / (kItems - 1)) * (1 - (itemVariancesSum / totalScoreVars)) : 0;
+
+      // Set Card Stat
+      document.getElementById('stat-mean').innerText = mean.toFixed(2);
+      document.getElementById('stat-sd').innerText = sd.toFixed(2);
+      document.getElementById('stat-alpha').innerText = alpha.toFixed(3);
+
+      // Render Tabel SPSS
+      const tableBody = document.getElementById('table-spss-body');
+      const spssParams = [
+        { name: "N (Jumlah Responden Valid)", val: n },
+        { name: "Mean (Rata-Rata Total)", val: mean.toFixed(4) },
+        { name: "Std. Error of Mean", val: seMean.toFixed(4) },
+        { name: "Median", val: median.toFixed(4) },
+        { name: "Mode (Modus)", val: mode.toFixed(4) },
+        { name: "Std. Deviation (Simpangan Baku)", val: sd.toFixed(4) },
+        { name: "Variance (Varians)", val: variance.toFixed(4) },
+        { name: "Skewness (Kemencengan)", val: skewness.toFixed(4) },
+        { name: "Kurtosis (Keruncingan)", val: kurtosis.toFixed(4) },
+        { name: "Range", val: range.toFixed(4) },
+        { name: "Minimum", val: min.toFixed(4) },
+        { name: "Maximum", val: max.toFixed(4) },
+        { name: "Sum (Total Skor Kebulatan)", val: sum.toFixed(4) },
+        { name: "Reliabilitas Instrumen (Cronbach's Alpha)", val: alpha.toFixed(4) + (alpha >= 0.7 ? " (Reliabel Sangat Baik)" : " (Cukup Reliabel)") }
+      ];
+
+      tableBody.innerHTML = spssParams.map(p => `
+        <tr class="hover:bg-orange-50/50">
+          <td class="border border-gray-200 px-3 py-1.5 font-medium text-gray-700">${p.name}</td>
+          <td class="border border-gray-200 px-3 py-1.5 text-right font-bold text-orange-700">${p.val}</td>
+        </tr>
+      `).join('');
+
+      // Render Admin Charts
+      renderAdminCharts(data);
+    }
+
+    // Render Grafik Admin
+    function renderAdminCharts(data) {
+      const n = data.length;
+
+      // 1. Rata-Rata per Aspek
+      const aspectTotals = {};
+      const aspectCounts = {};
+      
+      data.forEach(d => {
+        questions.forEach(q => {
+          const val = d.answers["q" + q.id] || 0;
+          aspectTotals[q.aspect] = (aspectTotals[q.aspect] || 0) + val;
+          aspectCounts[q.aspect] = (aspectCounts[q.aspect] || 0) + 1;
+        });
+      });
+
+      const aspectMeans = {};
+      for (let asp in aspectTotals) {
+        aspectMeans[asp] = (aspectTotals[asp] / aspectCounts[asp]).toFixed(2);
+      }
+
+      const ctx1 = document.getElementById('chart-admin-aspects').getContext('2d');
+      if (adminAspectChart) adminAspectChart.destroy();
+      adminAspectChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(aspectMeans),
+          datasets: [{
+            label: 'Rata-Rata Skor',
+            data: Object.values(aspectMeans),
+            backgroundColor: 'rgba(234, 88, 12, 0.8)',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 1, max: 5 } }
+        }
+      });
+
+      // 2. Sebaran Demografi Pendidikan
+      const eduCounts = {};
+      data.forEach(d => {
+        const edu = d.pendidikan || "Lainnya";
+        eduCounts[edu] = (eduCounts[edu] || 0) + 1;
+      });
+
+      const ctx2 = document.getElementById('chart-admin-demo').getContext('2d');
+      if (adminDemoChart) adminDemoChart.destroy();
+      adminDemoChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(eduCounts),
+          datasets: [{
+            data: Object.values(eduCounts),
+            backgroundColor: ['#FB923C', '#F97316', '#EA580C', '#C2410C', '#9A3412']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+    // Inisialisasi awal
+    renderQuestions();
+  </script>
+</body>
+</html>
